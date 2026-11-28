@@ -71,7 +71,7 @@
   let lastAdd = null;
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) lastAdd = b; }, true);
   const oadd = addToCart;
-  addToCart = function (id) {
+  addToCart = function (id, s, f) { return oadd(id, s, f); }; const _old = function (id) {
     const b = lastAdd; lastAdd = null;
     const cb = $$('#cartBtn'); if (!b || !cb) return oadd(id);
     const src = (b.closest('.card') && b.closest('.card').querySelector('.cover img')) || (b.closest('.sheet') && b.closest('.sheet').querySelector('img'));
