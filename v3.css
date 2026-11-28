@@ -39,3 +39,10 @@ footer{text-align:center;padding:18px;color:var(--mut)}footer a{color:var(--pri)
 #wm{font-size:2rem}
 @media(max-width:560px){#wm{font-size:1.5rem}}
 #wm{direction:ltr;unicode-bidi:isolate}
+.ic{vertical-align:-3px;margin-inline-end:6px}
+#cartBtn,#acctBtn{display:inline-flex;align-items:center;gap:0}
+.plus{width:34px;height:34px;border-radius:50%;border:0;background:var(--pri,#2e9e4f);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-inline-start:auto;padding:0;transition:transform .15s}
+.plus:hover:not(:disabled){transform:scale(1.12) rotate(90deg)}
+.plus:disabled{opacity:.35;cursor:not-allowed}
+#chatb svg{display:block;margin:auto}
+#mbtn svg{display:block}
