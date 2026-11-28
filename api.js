@@ -7,4 +7,4 @@ async function rest(path, opt = {}, tok) {
   return j;
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const egp = (n) => (n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' EGP');
+const egp = (n) => (n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl' ? ' ج.م' : ' EGP'));
