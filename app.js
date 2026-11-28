@@ -8,6 +8,7 @@ const t = (k) => (T[lang][k] ?? T.en[k] ?? k), ar = () => lang === 'ar';
 const $ = (s) => document.querySelector(s), layer = $('#layer');
 const pname = (p) => (ar() && p.name_ar) || p.name_en, pcat = (p) => (ar() && p.category_ar) || p.category, pdet = (p) => (ar() && p.detail_ar) || p.detail_en || '';
 const ageT = (a) => ar() ? String(a).replace(/Ages (\d+) to (\d+)/,'من $1 إلى $2 سنوات').replace(/Any age/i,'كل الأعمار') : a;
+function toast(m) { let e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = m; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => e.className = '', 2800); }
 const fmtLabel = (f) => t(f === 'E-book' ? 'ebook' : f === 'Print' ? 'print' : 'supplies');
 const saveCart = () => localStorage.setItem('col_cart', JSON.stringify(cart));
 function applyLang() {
@@ -33,7 +34,7 @@ function renderGrid() {
   const pv = (p) => p.price ?? 1e9;
   if (s === 'pa') l.sort((a, b) => pv(a) - pv(b)); else if (s === 'pd') l.sort((a, b) => (b.price ?? -1) - (a.price ?? -1)); else if (s === 'az') l.sort((a, b) => pname(a).localeCompare(pname(b))); else l.sort((a, b) => a.sort - b.sort);
   $('#count').textContent = l.length + ' ' + t('items');
-  $('#grid').innerHTML = l.map((p, i) => `<div class="card" style="animation-delay:${Math.min(i, 12) * 35}ms">${cover(p)}<div class="info"><h3>${esc(pname(p))}</h3><div class="muted">${esc(pcat(p))}${p.age ? ' · ' + esc(ageT(p.age)) : ''}</div>${priceHtml(p)}<div class="spacer"></div><div class="row">${p.id === 'p1' ? `<button class="btn ghost sm" data-open="${p.id}">${t('inside')}</button>` : ''}<button class="btn sm" data-add="${esc(p.id)}" ${p.price == null || !p.in_stock ? 'disabled' : ''}>${!p.in_stock ? t('out') : p.price == null ? t('soon') : t('add')}</button><button class="plus" data-add="${esc(p.id)}" aria-label="${esc(t('add'))}" ${p.price == null || !p.in_stock ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div></div>`).join('');
+  $('#grid').innerHTML = l.map((p, i) => `<div class="card" style="animation-delay:${Math.min(i, 12) * 35}ms">${cover(p)}<div class="info"><h3>${esc(pname(p))}</h3><div class="muted">${esc(pcat(p))}${p.age ? ' · ' + esc(ageT(p.age)) : ''}</div>${priceHtml(p)}<div class="spacer"></div><div class="row">${p.id === 'p1' ? `<button class="btn ghost sm" data-open="${p.id}">${t('inside')}</button>` : ''}<button class="btn sm" data-add="${esc(p.id)}" ${p.price == null || !p.in_stock ? 'data-na="1" aria-disabled="true"' : ''}>${!p.in_stock ? t('out') : p.price == null ? t('soon') : t('add')}</button><button class="plus" data-add="${esc(p.id)}" aria-label="${esc(t('add'))}" ${p.price == null || !p.in_stock ? 'data-na="1" aria-disabled="true"' : ''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div></div>`).join('');
 }
 function cartLines() { return Object.entries(cart).map(([id, q]) => ({ p: prods.find(x => x.id === id), q })).filter(x => x.p && x.p.price != null); }
 function renderCartBtn() { const n = Object.values(cart).reduce((a, b) => a + b, 0); $('#cartBtn').innerHTML = '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20.5 8H6"/></svg><span>' + esc(t('cart')) + ' (' + n + ')</span>'; }
@@ -44,7 +45,7 @@ function modal(html) { layer.innerHTML = `<div class="modal" data-close><div cla
 function openProduct(id) {
   const p = prods.find(x => x.id === id); if (!p) return;
   const book = id === 'p1' ? bookHtml() : cover(p);
-  modal(`<h2>${esc(pname(p))}</h2><div class="muted">${esc(pcat(p))} · ${esc(fmtLabel(p.format))}${p.age ? ' · ' + esc(ageT(p.age)) : ''}${p.pages ? ' · ' + p.pages + ' ' + t('pages') : ''}</div>${book}<p>${esc(pdet(p))}</p><div class="row">${priceHtml(p)}<span class="spacer"></span><button class="btn" data-add="${esc(p.id)}" ${p.price == null || !p.in_stock ? 'disabled' : ''}>${p.price == null ? t('soon') : !p.in_stock ? t('out') : t('add')}</button></div>`);
+  modal(`<h2>${esc(pname(p))}</h2><div class="muted">${esc(pcat(p))} · ${esc(fmtLabel(p.format))}${p.age ? ' · ' + esc(ageT(p.age)) : ''}${p.pages ? ' · ' + p.pages + ' ' + t('pages') : ''}</div>${book}<p>${esc(pdet(p))}</p><div class="row">${priceHtml(p)}<span class="spacer"></span><button class="btn" data-add="${esc(p.id)}" ${p.price == null || !p.in_stock ? 'data-na="1" aria-disabled="true"' : ''}>${p.price == null ? t('soon') : !p.in_stock ? t('out') : t('add')}</button></div>`);
   if (id === 'p1') initBook();
 }
 let bi = 0; const NP = 9;
@@ -84,7 +85,7 @@ function openCheckout() {
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-add],[data-open],[data-cat],[data-inc],[data-dec],[data-del],[data-checkout],[data-close]'); if (!a) return;
   if (a.hasAttribute('data-close')) { if (e.target === a || a.tagName === 'BUTTON') closeLayer(); return; }
-  if (a.dataset.add) addToCart(a.dataset.add); else if (a.dataset.open) openProduct(a.dataset.open);
+  if (a.dataset.add) { if (a.dataset.na) toast(prods.find(x => x.id === a.dataset.add)?.price == null ? (ar() ? 'هذا الكتاب قريبًا، السعر لم يُحدد بعد' : 'Coming soon. The price is not set yet.') : (ar() ? 'هذا المنتج غير متاح حاليًا، قريبًا' : 'Not available yet. Coming soon.')); else addToCart(a.dataset.add); } else if (a.dataset.open) openProduct(a.dataset.open);
   else if (a.dataset.cat !== undefined) { cat = a.dataset.cat; renderCats(); renderGrid(); }
   else if (a.dataset.inc) { cart[a.dataset.inc] = Math.min(20, (cart[a.dataset.inc] || 0) + 1); saveCart(); openCart(); renderCartBtn(); }
   else if (a.dataset.dec) { cart[a.dataset.dec] = (cart[a.dataset.dec] || 1) - 1; if (cart[a.dataset.dec] <= 0) delete cart[a.dataset.dec]; saveCart(); openCart(); renderCartBtn(); }
