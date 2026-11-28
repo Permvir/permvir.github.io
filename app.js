@@ -196,3 +196,5 @@ function openAccount(mode) {
 }
 if ($('#acctBtn')) $('#acctBtn').onclick = () => openAccount('in');
 applyLang(); load();
+const _bp = new URLSearchParams(location.search).get('b');
+if (_bp) { const _w = setInterval(() => { if (prods.length) { clearInterval(_w); if (prods.find(x => x.id === _bp)) openProduct(_bp); } }, 300); setTimeout(() => clearInterval(_w), 20000); }
