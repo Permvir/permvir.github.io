@@ -99,21 +99,16 @@
     $$('#chs').onclick = async () => { const i = $$('#chi'), m = i.value.trim(); if (!m) return; i.value = ''; $$('#chm').insertAdjacentHTML('beforeend', `<div class="bub me">${esc(m)}</div>`); try { await rest('inquiries', { method: 'POST', body: JSON.stringify({ name: (typeof U !== 'undefined' && U && U.name) || 'Chat', phone: (typeof U !== 'undefined' && U && U.phone) || null, message: m.slice(0, 1000) }), headers: { Prefer: 'return=minimal' } }); $$('#chm').insertAdjacentHTML('beforeend', `<div class="bub">${t('chatSent')}</div>`); } catch (e) { $$('#chm').insertAdjacentHTML('beforeend', `<div class="bub">${esc(e.message)}</div>`); } };
     $$('#chi').onkeydown = (e) => { if (e.key === 'Enter') $$('#chs').click(); }; }
   cb.onclick = () => { chatRender(); cp.classList.toggle('on'); };
-  // animated wordmark
-  const logoA = $$('.top > a'); const wm = document.createElement('a'); wm.id = 'wm'; wm.href = './'; wm.setAttribute('aria-label', 'Coloring');
-  const cols = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#ec407a', '#00acc1'];
-  wm.innerHTML = [...'Coloring'].map((c, i) => `<span style="--c:${cols[i]};--i:${i}">${c}</span>`).join('') + '<i class="em">🖍️</i>';
-  logoA.after(wm);
+  // animated brand: the logo image bounces and throws emojis on click and by itself from time to time
+  const logoA = $$('.top > a'); const logoI = logoA.querySelector('img.logo');
   const EM = ['🎨', '🖍️', '✨', '🌈', '⭐', '🖌️'];
-  wm.addEventListener('click', (e) => {
-    e.preventDefault(); wm.classList.remove('go'); void wm.offsetWidth; wm.classList.add('go');
-    const r = wm.getBoundingClientRect();
+  function burst() {
+    const r = logoI.getBoundingClientRect();
+    logoI.classList.remove('bounce'); void logoI.offsetWidth; logoI.classList.add('bounce');
     for (let i = 0; i < 8; i++) { const s = document.createElement('span'); s.className = 'burst'; s.textContent = EM[i % EM.length]; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px'; s.style.setProperty('--dx', (Math.cos(i / 8 * 6.283) * 70) + 'px'); s.style.setProperty('--dy', (Math.sin(i / 8 * 6.283) * 50 - 30) + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 1000); }
-    setTimeout(() => { wm.classList.remove('go'); }, 1300);
-    if (location.hash) { history.replaceState(null, '', location.pathname); route(); }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  setInterval(() => { if (!wm.classList.contains('go')) { wm.classList.add('idle'); setTimeout(() => wm.classList.remove('idle'), 1200); } }, 6000);
+  }
+  logoA.addEventListener('click', (e) => { e.preventDefault(); burst(); if (location.hash) { history.replaceState(null, '', location.pathname); route(); } window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  setInterval(() => { if (!document.hidden) burst(); }, 7000);
   // session: remember the signed-in customer and refresh the token when they return
   const oSet = setUser;
   setUser = function (j, extra) { oSet(j, extra); try { if (j.refresh_token) localStorage.setItem('col_rt', j.refresh_token); } catch (e) { } };
