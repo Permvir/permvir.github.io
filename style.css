@@ -1,4 +1,4 @@
-:root{--ink:#2b2a33;--mut:#6b6a78;--line:#ece8f3;--bg:#fffaf5;--pri:#ff7a59;--pri2:#ffb347;--card:#fff;--ok:#2e9e6b;--bad:#d64545}
+:root{--ink:#2b2a33;--mut:#6b6a78;--line:#ece8f3;--bg:#ffffff;--pri:#2e9e4f;--pri2:#43b36a;--card:#fff;--ok:#2e9e6b;--bad:#d64545}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg)}
 body[dir=rtl]{font-family:"Segoe UI",Tahoma,system-ui,sans-serif}
@@ -6,11 +6,11 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 .top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
 .top img.logo{height:46px;display:block}
 .top .search{flex:1;min-width:140px;max-width:520px}
-.top input.search{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#faf7fd}
+.top input.search{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#f7f8f7}
 .btn{border:0;border-radius:999px;padding:10px 18px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #ff7a5944}.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2e9e4f44}.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 12px;font-size:.85rem}.btn.bad{background:var(--bad)}
-.hero{padding:32px 16px;text-align:center;background:radial-gradient(circle at 20% 20%,#ffe3d6,transparent 50%),radial-gradient(circle at 80% 30%,#e6dcff,transparent 50%),#fff7ef}
+.hero{padding:32px 16px;text-align:center;background:radial-gradient(circle at 15% 20%,#fff6d6,transparent 45%),radial-gradient(circle at 85% 30%,#e3f4e8,transparent 45%),#fff}
 .hero h1{font-size:clamp(1.6rem,4vw,2.6rem);margin:0 0 8px}.hero p{color:var(--mut);margin:0 auto 16px;max-width:620px}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -36,7 +36,7 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 .qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
 label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 3px}
 .f input,.f select,.f textarea,.field{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.note{background:#fff4e5;border:1px solid #ffd9a0;border-radius:12px;padding:10px;font-size:.88rem}
+.note{background:#f3f9f4;border:1px solid #cfe8d5;border-radius:12px;padding:10px;font-size:.88rem}
 .ok{background:#e8f7ef;border-color:#b8e6cc}.err{background:#fdeaea;border-color:#f3bcbc;color:#8a1f1f}
 footer{padding:28px 16px;text-align:center;color:var(--mut);font-size:.9rem}
 section.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:22px 0}
