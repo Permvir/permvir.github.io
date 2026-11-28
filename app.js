@@ -39,7 +39,17 @@ function renderGrid() {
 function cartLines() { return Object.entries(cart).map(([id, q]) => ({ p: prods.find(x => x.id === id), q })).filter(x => x.p && x.p.price != null); }
 function renderCartBtn() { const n = Object.values(cart).reduce((a, b) => a + b, 0); $('#cartBtn').innerHTML = '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20.5 8H6"/></svg><span>' + esc(t('cart')) + ' (' + n + ')</span>'; }
 function renderAll() { renderCats(); renderGrid(); renderCartBtn(); }
-function addToCart(id) { cart[id] = Math.min((cart[id] || 0) + 1, 20); saveCart(); renderCartBtn(); openCart(); }
+function flyToCart(src) {
+  const cb = $('#cartBtn'); if (!src || !cb || !src.getBoundingClientRect) return;
+  const card = src.closest('.card') || src.closest('.modal,.layer') || document.body, im = card.querySelector('.cover img'), ph = card.querySelector('.cover .ph');
+  const a = src.getBoundingClientRect(), b = cb.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'fly'; if (im) d.style.backgroundImage = `url("${im.currentSrc || im.src}")`; else if (ph) d.style.background = getComputedStyle(ph).getPropertyValue('--c') || '#3aa17e';
+  d.style.left = (a.left + a.width / 2 - 28) + 'px'; d.style.top = (a.top + a.height / 2 - 28) + 'px'; document.body.appendChild(d);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const an = d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 70}px) scale(.8)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.15)`, opacity: .6 }], { duration: 750, easing: 'cubic-bezier(.5,0,.75,.4)' });
+  an.onfinish = () => { d.remove(); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump'); };
+}
+function addToCart(id, src) { cart[id] = Math.min((cart[id] || 0) + 1, 20); saveCart(); renderCartBtn(); flyToCart(src); toast(ar() ? 'تمت الإضافة إلى السلة' : 'Added to cart'); }
 function closeLayer() { layer.innerHTML = ''; }
 function modal(html) { layer.innerHTML = `<div class="modal" data-close><div class="sheet">${'<button class="x" data-close aria-label="close">×</button>'}${html}</div></div>`; }
 function openProduct(id) {
@@ -85,7 +95,7 @@ function openCheckout() {
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-add],[data-open],[data-cat],[data-inc],[data-dec],[data-del],[data-checkout],[data-close]'); if (!a) return;
   if (a.hasAttribute('data-close')) { if (e.target === a || a.tagName === 'BUTTON') closeLayer(); return; }
-  if (a.dataset.add) { if (a.dataset.na) toast(prods.find(x => x.id === a.dataset.add)?.price == null ? (ar() ? 'هذا الكتاب قريبًا، السعر لم يُحدد بعد' : 'Coming soon. The price is not set yet.') : (ar() ? 'هذا المنتج غير متاح حاليًا، قريبًا' : 'Not available yet. Coming soon.')); else addToCart(a.dataset.add); } else if (a.dataset.open) openProduct(a.dataset.open);
+  if (a.dataset.add) { if (a.dataset.na) toast(prods.find(x => x.id === a.dataset.add)?.price == null ? (ar() ? 'هذا الكتاب قريبًا، السعر لم يُحدد بعد' : 'Coming soon. The price is not set yet.') : (ar() ? 'هذا المنتج غير متاح حاليًا، قريبًا' : 'Not available yet. Coming soon.')); else addToCart(a.dataset.add, a); } else if (a.dataset.open) openProduct(a.dataset.open);
   else if (a.dataset.cat !== undefined) { cat = a.dataset.cat; renderCats(); renderGrid(); }
   else if (a.dataset.inc) { cart[a.dataset.inc] = Math.min(20, (cart[a.dataset.inc] || 0) + 1); saveCart(); openCart(); renderCartBtn(); }
   else if (a.dataset.dec) { cart[a.dataset.dec] = (cart[a.dataset.dec] || 1) - 1; if (cart[a.dataset.dec] <= 0) delete cart[a.dataset.dec]; saveCart(); openCart(); renderCartBtn(); }
