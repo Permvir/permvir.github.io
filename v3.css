@@ -36,3 +36,6 @@ footer{text-align:center;padding:18px;color:var(--mut)}footer a{color:var(--pri)
 #chatp .cf{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}#chatp .cf input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:999px}
 #chatp .wl{display:block;text-align:center;padding:8px;color:var(--pri);font-weight:600;text-decoration:none;border-top:1px solid var(--line)}
 .fly.plus::after{content:"+1"}
+.top>a:has(img.logo){display:none}
+#wm{font-size:2rem}
+@media(max-width:560px){#wm{font-size:1.5rem}}
