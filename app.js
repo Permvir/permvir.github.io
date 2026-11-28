@@ -24,11 +24,11 @@ function cover(p, big) {
 function priceHtml(p) { return p.price == null ? `<span class="muted">${t('soon')}</span>` : `<span class="price">${egp(p.price)}${p.old_price ? `<s>${egp(p.old_price)}</s>` : ''}</span>`; }
 function renderCats() {
   const cs = [...new Set(prods.map(p => p.category))];
-  $('#cats').innerHTML = `<button class="chip ${cat === '' ? 'on' : ''}" data-cat="">${t('all')}</button>` + cs.map(c => { const p = prods.find(x => x.category === c); return `<button class="chip ${cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(ar() ? p.category_ar || c : c)}</button>`; }).join('');
+  $('#cats').innerHTML = `<button class="chip ${cat === '' ? 'on' : ''}" data-cat="">${t('all')}</button><button class="chip offers ${cat === '__offers' ? 'on' : ''}" data-cat="__offers">${ar() ? 'عروض' : 'Offers'}</button>` + cs.map(c => { const p = prods.find(x => x.category === c); return `<button class="chip ${cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(ar() ? p.category_ar || c : c)}</button>`; }).join('');
 }
 function renderGrid() {
   const q = $('#q').value.trim().toLowerCase(), f = $('#fmt').value, mp = parseFloat($('#maxp').value), s = $('#sort').value;
-  let l = prods.filter(p => (!cat || p.category === cat) && (!f || p.format === f) && (isNaN(mp) || p.price == null || p.price <= mp) && (!q || (p.name_en + ' ' + (p.name_ar || '') + ' ' + p.category).toLowerCase().includes(q)));
+  let l = prods.filter(p => (!cat || (cat === '__offers' ? (p.price != null && p.old_price != null && +p.old_price > +p.price) : p.category === cat)) && (!f || p.format === f) && (isNaN(mp) || p.price == null || p.price <= mp) && (!q || (p.name_en + ' ' + (p.name_ar || '') + ' ' + p.category).toLowerCase().includes(q)));
   const pv = (p) => p.price ?? 1e9;
   if (s === 'pa') l.sort((a, b) => pv(a) - pv(b)); else if (s === 'pd') l.sort((a, b) => (b.price ?? -1) - (a.price ?? -1)); else if (s === 'az') l.sort((a, b) => pname(a).localeCompare(pname(b))); else l.sort((a, b) => a.sort - b.sort);
   $('#count').textContent = l.length + ' ' + t('items');
