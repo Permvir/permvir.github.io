@@ -1,0 +1,38 @@
+body[data-page=track] .hero,body[data-page=how] .hero,body[data-page=support] .hero,body[data-page=track] main>:not(#track),body[data-page=how] main>:not(#how),body[data-page=support] main>:not(#contact){display:none!important}
+body[data-page=home] #track,body[data-page=home] #how,body[data-page=home] #contact{display:none!important}
+#track,#how,#contact{max-width:720px;margin:18px auto}
+.hl li{margin:8px 0}
+footer{text-align:center;padding:18px;color:var(--mut)}footer a{color:var(--pri);text-decoration:none}
+#wm{display:inline-flex;align-items:baseline;gap:1px;text-decoration:none;font-weight:900;font-size:1.55rem;font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;cursor:pointer;user-select:none;letter-spacing:.5px}
+#wm span{color:var(--c);display:inline-block;transform-origin:50% 100%}
+#wm .em{font-style:normal;margin-inline-start:4px;display:inline-block}
+#wm.idle span{animation:wv .7s ease-in-out both;animation-delay:calc(var(--i)*70ms)}
+#wm.go span{animation:jmp 1s cubic-bezier(.3,1.8,.5,1) both;animation-delay:calc(var(--i)*60ms)}
+#wm.go .em{animation:spn 1s ease both .3s}
+@keyframes wv{0%,100%{transform:none}40%{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes jmp{0%{transform:none}25%{transform:translateY(-22px) rotate(-14deg) scale(1.25)}55%{transform:translateY(2px) scale(1.1,.85)}75%{transform:translateY(-6px) rotate(6deg)}100%{transform:none}}
+@keyframes spn{0%{transform:none}50%{transform:rotate(360deg) scale(1.6)}100%{transform:rotate(720deg)}}
+.burst{position:fixed;z-index:95;font-size:22px;pointer-events:none;animation:bst 1s ease-out forwards}
+@keyframes bst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(40deg);opacity:0}}
+@media(max-width:560px){#wm{font-size:1.2rem}}
+.steps{list-style:none;margin:14px 0;padding:0;position:relative}
+.steps li{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:16px}
+.steps li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:28px;bottom:0;width:3px;background:#dfe6e0}
+.steps li.done:not(:last-child)::before{background:var(--pri)}
+.steps .dot{width:28px;height:28px;border-radius:50%;background:#dfe6e0;color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:.85rem}
+.steps li.done .dot{background:var(--pri)}.steps li.now .dot{background:#fff;color:var(--pri);border:3px solid var(--pri);animation:pls 1.6s infinite}
+@keyframes pls{50%{box-shadow:0 0 0 7px #2e9e4f2a}}
+.steps .lb{padding-top:3px;font-weight:600}.steps li:not(.done):not(.now) .lb{color:var(--mut);font-weight:400}.steps small{display:block;color:var(--mut);font-weight:400}
+.trkh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.lastp{background:#f3f9f4;border-radius:12px;padding:10px 14px;margin:6px 0 10px}
+.emap{width:100%;max-width:420px;display:block;margin:0 auto;background:#fbfdfb;border:1px solid var(--line);border-radius:12px}
+.faq details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}.faq summary{cursor:pointer;font-weight:600}
+#chatb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-size:1.6rem;cursor:pointer;box-shadow:0 8px 22px #0003}
+#chatp{position:fixed;inset-inline-end:16px;bottom:84px;z-index:61;width:min(330px,calc(100vw - 32px));background:#fff;border-radius:16px;box-shadow:0 10px 40px #0003;display:none;overflow:hidden}
+#chatp.on{display:block}
+#chatp .ch{display:flex;justify-content:space-between;align-items:center;background:var(--pri);color:#fff;padding:10px 14px}#chatp .ch button{background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer}
+#chatp .cb{padding:12px;max-height:240px;overflow:auto}
+.bub{background:#eef7f0;border-radius:12px;padding:8px 12px;margin:6px 0;max-width:85%}.bub.me{background:var(--pri);color:#fff;margin-inline-start:auto}
+#chatp .cf{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}#chatp .cf input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:999px}
+#chatp .wl{display:block;text-align:center;padding:8px;color:var(--pri);font-weight:600;text-decoration:none;border-top:1px solid var(--line)}
+.fly.plus::after{content:"+1"}
