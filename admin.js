@@ -1,3 +1,44 @@
+
+// ---- bilingual (English / Arabic) layer: same language setting as the store ----
+let lang = localStorage.getItem('col_lang') === 'ar' ? 'ar' : 'en';
+const AR = {
+ 'Sign in': 'تسجيل الدخول', 'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور', 'Sign out': 'تسجيل الخروج', 'Admin': 'لوحة التحكم',
+ 'Invalid login credentials': 'البريد أو كلمة المرور غير صحيحة', 'Sign in failed': 'فشل تسجيل الدخول',
+ 'Overview': 'نظرة عامة', 'Products & stock': 'المنتجات والمخزون', 'Shipping': 'الشحن', 'Couriers': 'شركات الشحن',
+ 'New orders': 'طلبات جديدة', 'All orders': 'كل الطلبات', 'Paid revenue': 'الإيراد المدفوع', 'Profit (where cost is set)': 'الربح (حيث التكلفة محددة)',
+ 'Messages': 'الرسائل', 'Low stock (5 or less)': 'مخزون منخفض (5 أو أقل)', 'Nothing low.': 'لا شيء منخفض.', 'Price still missing': 'السعر غير محدد بعد', 'None.': 'لا يوجد.',
+ 'Export CSV': 'تصدير CSV', 'All statuses': 'كل الحالات', 'new': 'جديد', 'paid': 'مدفوع', 'packed': 'تم التجهيز', 'shipped': 'تم الشحن', 'delivered': 'تم التسليم', 'cancelled': 'ملغي',
+ 'Order': 'الطلب', 'Customer': 'العميل', 'Items': 'المنتجات', 'Total': 'الإجمالي', 'Status': 'الحالة', 'Courier': 'شركة الشحن', 'Tracking': 'التتبع', 'Tracking no.': 'رقم التتبع', 'Last point (city)': 'آخر نقطة (المدينة)',
+ 'Save': 'حفظ', 'Saved': 'تم الحفظ', 'No orders.': 'لا توجد طلبات.', 'Delete': 'حذف', 'Delete this product?': 'حذف هذا المنتج؟',
+ 'Edit a row and press Save. Empty price = not for sale yet. Empty stock = unlimited (e-books). To make an offer, type the old (higher) price in "Old price". Stock 0 = Coming soon (locked).': 'عدّل الصف ثم اضغط حفظ. السعر الفارغ = غير معروض للبيع بعد. المخزون الفارغ = غير محدود (الكتب الإلكترونية). لعمل عرض اكتب السعر القديم (الأعلى) في "السعر القديم". المخزون 0 = قريبًا (مقفل).',
+ 'ID': 'الرمز', 'Cover': 'الغلاف', 'Name': 'الاسم', 'Category': 'القسم', 'Price EGP': 'السعر (جنيه)', 'Old price (offer)': 'السعر القديم (عرض)', 'Cost': 'التكلفة', 'Stock': 'المخزون', 'Active': 'مفعّل',
+ 'Change image': 'تغيير الصورة', 'Add a product': 'إضافة منتج', 'Add': 'إضافة', 'Cover image': 'صورة الغلاف',
+ 'Name (English)': 'الاسم (إنجليزي)', 'Name (Arabic)': 'الاسم (عربي)', 'Category (Arabic)': 'القسم (عربي)', 'Price': 'السعر', 'Old price (offer)': 'السعر القديم (عرض)',
+ 'id (optional, e.g. b30)': 'الرمز (اختياري، مثل b30)', 'Stock (0 = locked)': 'المخزون (0 = مقفل)', 'name and category needed': 'الاسم والقسم مطلوبان',
+ 'E-book': 'كتاب إلكتروني', 'Print': 'مطبوع', 'Supplies': 'أدوات',
+ 'Delivery fee per governorate (print and supplies). E-books ship free.': 'رسوم التوصيل لكل محافظة (المطبوع والأدوات). الكتب الإلكترونية بدون شحن.', 'Governorate': 'المحافظة', 'Fee EGP': 'الرسوم (جنيه)',
+ 'New courier': 'شركة شحن جديدة', 'Remove': 'إزالة',
+ 'Accounts created by visitors on the store (Supabase sign-ups).': 'حسابات أنشأها الزوار في المتجر.', 'Phone': 'الهاتف', 'Joined': 'تاريخ الانضمام', 'No accounts yet.': 'لا توجد حسابات بعد.',
+ 'No messages.': 'لا توجد رسائل.', 'Visitor': 'زائر', 'Animals': 'حيوانات', 'Dinosaurs': 'ديناصورات', 'Vehicles': 'مركبات', 'Fantasy': 'خيال', 'Bundles': 'باقات', 'Coloring supplies': 'أدوات التلوين'
+};
+['Orders','Customers'].forEach(()=>0);
+const PAT = [[/^Orders \((\d+)\)$/, 'الطلبات ($1)'], [/^Customers \((\d+)\)$/, 'العملاء ($1)'], [/^Messages \((\d+)\)$/, 'الرسائل ($1)'], [/^(.*): set a price in Products to make it buyable\.$/, '$1: حدّد سعرًا في المنتجات ليصبح قابلًا للشراء.'], [/^ship (.*)$/, 'الشحن $1'], [/^You are signed in as (.*), but this email is not an admin of the store\.$/, 'سجلت الدخول بـ $1 لكن هذا البريد ليس مسؤولًا عن المتجر.']];
+function X(s) { if (lang !== 'ar' || s == null) return s; const m = String(s).match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2]; if (!core) return s;
+  let out = AR[core]; if (out === undefined) { for (const [re, rp] of PAT) if (re.test(core)) { out = core.replace(re, rp); break; } }
+  if (out === undefined && core.includes(' · ')) { const parts = core.split(' · ').map(x => AR[x] ?? x); if (parts.some((x, i) => x !== core.split(' · ')[i])) out = parts.join(' · '); }
+  if (out === undefined && /\bEGP\b/.test(core)) out = core.replace(/\bEGP\b/g, 'ج.م');
+  if (out === undefined && /\bx(\d+)\b/.test(core) && false) out = core;
+  return out === undefined ? s : m[1] + out + m[3]; }
+function xl(root) { if (lang !== 'ar') return; root = root || document.body;
+  root.querySelectorAll('option').forEach(o => { if (!o.hasAttribute('value')) o.value = o.textContent; });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const ns = []; while (w.nextNode()) ns.push(w.currentNode);
+  ns.forEach(n => { if (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName)) return; const v = X(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+  root.querySelectorAll('[placeholder]').forEach(e => { const v = X(e.getAttribute('placeholder')); if (v !== e.getAttribute('placeholder')) e.setAttribute('placeholder', v); }); }
+function setDir() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.body.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = lang === 'ar' ? 'لوحة تحكم كولورينج' : 'Coloring admin'; }
+(function () { const out = document.getElementById('out'); const b = document.createElement('button'); b.className = 'btn ghost sm'; b.id = 'lang'; b.style.marginInline = '8px'; out.before(b);
+  b.onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('col_lang', lang); location.reload(); };
+  b.textContent = lang === 'ar' ? 'English' : 'العربية'; setDir(); out.textContent = X('Sign out'); document.querySelector('.top b').textContent = X('Admin'); })();
+const st = document.createElement('style'); st.textContent = '.th{width:46px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #e5e5e5}td input[class]{min-width:90px}.up{display:inline-block;cursor:pointer;margin-top:4px}'; document.head.appendChild(st);
 const app = document.getElementById('app');
 let S = JSON.parse(localStorage.getItem('col_admin') || 'null'), tab = 'overview', D = {};
 const STAT = ['new', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
@@ -20,7 +61,7 @@ async function loadAll() {
   D = { orders, products, fees, couriers, inq, adm, customers };
 }
 async function render() {
-  document.getElementById('out').hidden = !S; document.getElementById('who').textContent = S ? S.email : '';
+  document.getElementById('out').hidden = !S; document.getElementById('who').textContent = S ? S.email : ''; document.getElementById('out').textContent = X('Sign out');
   if (!S) return loginView();
   try { await loadAll(); } catch (e) { if (e.message === 'signin') return loginView(); return app.innerHTML = `<div class="note err">${esc(e.message)}</div>`; }
   if (!D.adm.length) { app.innerHTML = `<div class="note err">You are signed in as ${esc(S.email)}, but this email is not an admin of the store.</div>`; return; }
@@ -30,7 +71,7 @@ async function render() {
   ({ overview, orders, products, shipping, couriers, customers, messages })[tab]();
 }
 const pane = () => document.getElementById('pane');
-const notify = (m, bad) => { const n = document.createElement('div'); n.className = 'note ' + (bad ? 'err' : 'ok'); n.style.cssText = 'position:fixed;bottom:14px;inset-inline-start:14px;z-index:99'; n.textContent = m; document.body.appendChild(n); setTimeout(() => n.remove(), 2500); };
+const notify = (m, bad) => { const n = document.createElement('div'); n.className = 'note ' + (bad ? 'err' : 'ok'); n.style.cssText = 'position:fixed;bottom:14px;inset-inline-start:14px;z-index:99'; n.textContent = X(m); document.body.appendChild(n); setTimeout(() => n.remove(), 2500); };
 const act = async (fn) => { try { await fn(); notify('Saved'); } catch (e) { notify(e.message, true); } };
 function overview() {
   const O = D.orders, live = O.filter(o => o.status !== 'cancelled'), rev = live.filter(o => ['paid', 'packed', 'shipped', 'delivered'].includes(o.status));
@@ -55,12 +96,25 @@ function orders() {
 }
 function products() {
   const num = (v) => v === '' ? null : +v;
-  pane().innerHTML = `<p class="muted">Edit a row and press Save. Empty price = not for sale yet. Empty stock = unlimited (e-books).</p><div class="tw"><table><thead><tr><th>ID</th><th>Name</th><th>Price EGP</th><th>Old price</th><th>Cost</th><th>Stock</th><th>Active</th><th></th></tr></thead><tbody>${D.products.map(p => `<tr data-id="${esc(p.id)}" class="${p.stock != null && p.stock <= 5 ? 'low' : ''}"><td>${esc(p.id)}</td><td>${esc(p.name_en)}<br><span class="muted">${esc(p.format)} · ${esc(p.category)}</span></td><td><input class="pr" type="number" step="0.01" value="${p.price ?? ''}"></td><td><input class="op" type="number" step="0.01" value="${p.old_price ?? ''}"></td><td><input class="cs" type="number" step="0.01" value="${p.cost ?? ''}"></td><td><input class="sk" type="number" value="${p.stock ?? ''}"></td><td><input class="ac" type="checkbox" ${p.active ? 'checked' : ''} style="width:auto"></td><td><button class="btn sm sv">Save</button></td></tr>`).join('')}</tbody></table></div>
-  <section class="box f"><h3>Add a product</h3><div class="row"><input id="n_id" placeholder="id (e.g. p20)" style="max-width:110px"><input id="n_name" placeholder="Name (English)"><input id="n_ar" placeholder="Name (Arabic)"><input id="n_cat" placeholder="Category"><select id="n_fmt" style="max-width:120px"><option>E-book</option><option>Print</option><option>Supplies</option></select><input id="n_pr" type="number" placeholder="Price" style="max-width:100px"><button class="btn sm" id="n_go">Add</button></div></section>`;
-  pane().querySelector('tbody').onclick = (e) => { const b = e.target.closest('.sv'); if (!b) return; const tr = b.closest('tr'), id = tr.dataset.id; const body = { price: num(tr.querySelector('.pr').value), old_price: num(tr.querySelector('.op').value), cost: num(tr.querySelector('.cs').value), stock: num(tr.querySelector('.sk').value), active: tr.querySelector('.ac').checked };
-    act(async () => { await api('products?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body), headers: { Prefer: 'return=minimal' } }); Object.assign(D.products.find(p => p.id === id), body); tr.classList.toggle('low', body.stock != null && body.stock <= 5); }); };
-  document.getElementById('n_go').onclick = () => act(async () => { const id = document.getElementById('n_id').value.trim(), name = document.getElementById('n_name').value.trim(), cat = document.getElementById('n_cat').value.trim(); if (!id || !name || !cat) throw new Error('id, name, category needed');
-    await api('products', { method: 'POST', body: JSON.stringify({ id, name_en: name, name_ar: document.getElementById('n_ar').value.trim() || null, category: cat, format: document.getElementById('n_fmt').value, price: num(document.getElementById('n_pr').value), hue: '#f6d98a', sort: 100 }), headers: { Prefer: 'return=minimal' } }); render(); });
+  const thumb = (p) => p.image_url ? `<img class="th" src="${esc(/^https?:/.test(p.image_url) ? p.image_url : (window.IMGS && IMGS[String(p.image_url).replace(/^img\//, '')]) || p.image_url)}" alt="">` : '<span class="muted">-</span>';
+  pane().innerHTML = `<p class="muted">Edit a row and press Save. Empty price = not for sale yet. Empty stock = unlimited (e-books). To make an offer, type the old (higher) price in "Old price". Stock 0 = Coming soon (locked).</p><div class="tw"><table><thead><tr><th>ID</th><th>Cover</th><th>Name</th><th>Category</th><th>Price EGP</th><th>Old price (offer)</th><th>Cost</th><th>Stock</th><th>Active</th><th></th></tr></thead><tbody>${D.products.map(p => `<tr data-id="${esc(p.id)}" class="${p.stock != null && p.stock <= 5 ? 'low' : ''}"><td>${esc(p.id)}<br><span class="muted">${esc(p.format)}</span></td><td class="cv">${thumb(p)}<br><label class="btn ghost sm up">Change image<input class="im" type="file" accept="image/*" hidden></label></td><td><input class="ne" value="${esc(p.name_en)}" placeholder="Name (English)"><br><input class="na" dir="rtl" value="${esc(p.name_ar || '')}" placeholder="Name (Arabic)" style="margin-top:4px"></td><td><input class="ce" value="${esc(p.category)}" placeholder="Category"><br><input class="ca" dir="rtl" value="${esc(p.category_ar || '')}" placeholder="Category (Arabic)" style="margin-top:4px"></td><td><input class="pr" type="number" step="0.01" value="${p.price ?? ''}"></td><td><input class="op" type="number" step="0.01" value="${p.old_price ?? ''}"></td><td><input class="cs" type="number" step="0.01" value="${p.cost ?? ''}"></td><td><input class="sk" type="number" value="${p.stock ?? ''}"></td><td><input class="ac" type="checkbox" ${p.active ? 'checked' : ''} style="width:auto"></td><td><button class="btn sm sv">Save</button><br><button class="btn ghost sm dl" style="margin-top:4px">Delete</button></td></tr>`).join('')}</tbody></table></div>
+  <section class="box f"><h3>Add a product</h3><div class="row"><input id="n_id" placeholder="id (optional, e.g. b30)" style="max-width:150px"><input id="n_name" placeholder="Name (English)"><input id="n_ar" dir="rtl" placeholder="Name (Arabic)"><input id="n_cat" placeholder="Category"><input id="n_catar" dir="rtl" placeholder="Category (Arabic)"><select id="n_fmt" style="max-width:120px"><option>E-book</option><option>Print</option><option>Supplies</option></select><input id="n_pr" type="number" placeholder="Price" style="max-width:100px"><input id="n_op" type="number" placeholder="Old price (offer)" style="max-width:130px"><input id="n_sk" type="number" placeholder="Stock (0 = locked)" style="max-width:140px"><label class="btn ghost sm">Cover image<input id="n_im" type="file" accept="image/*" hidden></label><span id="n_fn" class="muted"></span><button class="btn sm" id="n_go">Add</button></div></section>`;
+  document.getElementById('n_im').onchange = (e) => { document.getElementById('n_fn').textContent = e.target.files[0] ? e.target.files[0].name : ''; };
+  pane().querySelector('tbody').onchange = (e) => { const f = e.target.closest('.im'); if (!f || !f.files[0]) return; const tr = f.closest('tr'), id = tr.dataset.id; act(async () => { const url = await uploadImg(f.files[0], id); await api('products?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ image_url: url }), headers: { Prefer: 'return=minimal' } }); D.products.find(p => p.id === id).image_url = url; tr.querySelector('.cv').firstChild.outerHTML = `<img class="th" src="${esc(url)}" alt="">`; }); };
+  pane().querySelector('tbody').onclick = (e) => { const tr = e.target.closest('tr'); if (!tr) return; const id = tr.dataset.id;
+    if (e.target.closest('.dl')) { if (!confirm(X('Delete this product?') + ' ' + id)) return; act(async () => { await api('products?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); render(); }); return; }
+    const b = e.target.closest('.sv'); if (!b) return; const body = { name_en: tr.querySelector('.ne').value.trim(), name_ar: tr.querySelector('.na').value.trim() || null, category: tr.querySelector('.ce').value.trim(), category_ar: tr.querySelector('.ca').value.trim() || null, price: num(tr.querySelector('.pr').value), old_price: num(tr.querySelector('.op').value), cost: num(tr.querySelector('.cs').value), stock: num(tr.querySelector('.sk').value), active: tr.querySelector('.ac').checked };
+    act(async () => { if (!body.name_en || !body.category) throw new Error('name and category needed'); await api('products?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body), headers: { Prefer: 'return=minimal' } }); Object.assign(D.products.find(p => p.id === id), body); tr.classList.toggle('low', body.stock != null && body.stock <= 5); }); };
+  document.getElementById('n_go').onclick = () => act(async () => { const v = (i) => document.getElementById(i).value.trim(); const name = v('n_name'), cat = v('n_cat'); if (!name || !cat) throw new Error('name and category needed'); const id = v('n_id') || ('n' + Date.now().toString(36)); const file = document.getElementById('n_im').files[0];
+    const url = file ? await uploadImg(file, id) : null; const sk = v('n_sk');
+    await api('products', { method: 'POST', body: JSON.stringify({ id, name_en: name, name_ar: v('n_ar') || null, category: cat, category_ar: v('n_catar') || null, format: v('n_fmt'), price: num(v('n_pr')), old_price: num(v('n_op')), stock: sk === '' ? 0 : +sk, image_url: url, hue: '#f6d98a', sort: 200 + D.products.length, active: true }), headers: { Prefer: 'return=minimal' } }); render(); });
+}
+async function uploadImg(file, id) {
+  const bmp = await createImageBitmap(file); const w = 600, h = Math.round(bmp.height * w / bmp.width); const c = document.createElement('canvas'); c.width = Math.min(w, bmp.width); c.height = Math.round(bmp.height * c.width / bmp.width); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)); const name = String(id).replace(/[^a-z0-9_-]/gi, '') + '-' + Date.now().toString(36) + '.jpg';
+  const r = await fetch(C.SUPABASE_URL + '/storage/v1/object/covers/' + name, { method: 'POST', headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + await tok(), 'Content-Type': 'image/jpeg' }, body: blob });
+  if (!r.ok) { let m = 'Upload failed'; try { m = (await r.json()).message || m; } catch (e) { } throw new Error(m); }
+  return C.SUPABASE_URL + '/storage/v1/object/public/covers/' + name;
 }
 function shipping() {
   pane().innerHTML = `<p class="muted">Delivery fee per governorate (print and supplies). E-books ship free.</p><div class="tw"><table><thead><tr><th>Governorate</th><th>Fee EGP</th><th></th></tr></thead><tbody>${D.fees.map(f => `<tr data-g="${esc(f.gov)}"><td>${esc(f.gov)}</td><td><input type="number" value="${f.fee}"></td><td><button class="btn sm sv">Save</button></td></tr>`).join('')}</tbody></table></div>`;
@@ -78,4 +132,6 @@ function messages() {
   pane().innerHTML = D.inq.map(m => `<div class="note" style="margin:8px 0"><b>${esc(m.name || 'Visitor')}</b> <span class="muted">${new Date(m.created_at).toLocaleString()}</span><p style="margin:4px 0">${esc(m.message)}</p><button class="btn ghost sm" data-d="${m.id}">Delete</button></div>`).join('') || '<p class="muted">No messages.</p>';
   pane().onclick = (e) => { const b = e.target.closest('[data-d]'); if (b) act(async () => { await api('inquiries?id=eq.' + b.dataset.d, { method: 'DELETE' }); render(); }); };
 }
+const _render = render; render = async function () { await _render(); xl(app); };
+const _lv = loginView; loginView = function (m) { _lv(m); xl(app); };
 render();
