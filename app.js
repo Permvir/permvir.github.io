@@ -1,0 +1,133 @@
+const imgSrc = (u) => { const n = String(u).replace(/^img\//, ''); return esc((window.IMGS && IMGS[n]) || n); };
+const T = {
+ en:{hero1:'Coloring books that kids love',hero2:'E-books, printed books and supplies. Order here, pay by transfer, confirm on WhatsApp.',shopnow:'Shop now',search:'Search books and supplies',all:'All',s_feat:'Featured',s_pa:'Price: low to high',s_pd:'Price: high to low',s_az:'Name A to Z',f_all:'All formats',maxp:'Max price (EGP)',items:'items',cart:'Cart',empty:'Your cart is empty.',add:'Add to cart',soon:'Price coming soon',out:'Out of stock',inside:'Look inside',close:'Close',ebook:'E-book',print:'Print',supplies:'Supplies',checkout:'Checkout',sub:'Subtotal',ship:'Shipping',total:'Total',name:'Full name',phone:'Phone (WhatsApp)',gov:'Governorate',addr:'Address',pay:'Payment method',place:'Place order',remove:'Remove',trk:'Track your order',trkgo:'Track',ordno:'Order number (COL-...)',how:'How it works',h1:'Pick your books and place the order.',h2:'Pay by transfer (InstaPay, Vodafone Cash, Orange Cash, e& Cash or bank). We send the transfer details on WhatsApp.',h3:'Send the receipt on WhatsApp. We confirm and deliver (E-books are sent on WhatsApp).',nocard:'There is no card payment on this site.',contact:'Contact us',send:'Send',yourname:'Your name',msg:'Your message',foot:'Prices in EGP',sent:'Sent. Thank you!',done:'Order placed',donemsg:'Your order number is',wa:'Send the order on WhatsApp',paynote:'Next: pay by transfer and send the receipt on WhatsApp. We will confirm.',cod:'Cash on delivery (print books only)',other:'Transfer (details sent on WhatsApp)',ebookonly:'E-books are delivered on WhatsApp, no shipping.',age:'Age',pages:'pages',status:{new:'Received',paid:'Paid',packed:'Packed',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'},notfound:'Order not found. Check the number and phone.',req:'Please fill name, phone and address.',lowstock:'Few left'},
+ ar:{hero1:'كتب تلوين يحبها الأطفال',hero2:'كتب إلكترونية ومطبوعة وأدوات تلوين. اطلب من هنا وادفع بالتحويل وأكّد على واتساب.',shopnow:'تسوّق الآن',search:'ابحث عن كتب وأدوات',all:'الكل',s_feat:'المميز',s_pa:'السعر: من الأقل',s_pd:'السعر: من الأعلى',s_az:'الاسم',f_all:'كل الأنواع',maxp:'أقصى سعر (جنيه)',items:'منتج',cart:'السلة',empty:'السلة فاضية.',add:'أضف للسلة',soon:'السعر قريباً',out:'نفد المخزون',inside:'تصفّح الكتاب',close:'إغلاق',ebook:'كتاب إلكتروني',print:'مطبوع',supplies:'أدوات',checkout:'إتمام الطلب',sub:'المجموع',ship:'الشحن',total:'الإجمالي',name:'الاسم بالكامل',phone:'الهاتف (واتساب)',gov:'المحافظة',addr:'العنوان',pay:'طريقة الدفع',place:'تأكيد الطلب',remove:'حذف',trk:'تتبع طلبك',trkgo:'تتبع',ordno:'رقم الطلب (COL-...)',how:'إزاي بتطلب',h1:'اختار كتبك وأكمل الطلب.',h2:'ادفع بالتحويل (إنستاباي، فودافون كاش، أورنج كاش، اتصالات كاش أو بنك). هنبعتلك بيانات التحويل على واتساب.',h3:'ابعت الإيصال على واتساب. نؤكد ونوصّل (الكتب الإلكترونية بتتبعت على واتساب).',nocard:'لا يوجد دفع بالبطاقة في الموقع.',contact:'تواصل معنا',send:'إرسال',yourname:'اسمك',msg:'رسالتك',foot:'الأسعار بالجنيه المصري',sent:'تم الإرسال. شكراً!',done:'تم استلام الطلب',donemsg:'رقم طلبك',wa:'أرسل الطلب على واتساب',paynote:'الخطوة الجاية: حوّل المبلغ وابعت الإيصال على واتساب وهنأكد.',cod:'الدفع عند الاستلام (للمطبوع فقط)',other:'تحويل (البيانات على واتساب)',ebookonly:'الكتب الإلكترونية بتتبعت على واتساب، بدون شحن.',age:'السن',pages:'صفحة',status:{new:'تم الاستلام',paid:'تم الدفع',packed:'جاري التجهيز',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغي'},notfound:'الطلب غير موجود. راجع الرقم والهاتف.',req:'من فضلك اكتب الاسم والهاتف والعنوان.',lowstock:'كمية قليلة'}};
+const PAY = [['instapay','InstaPay','إنستاباي'],['vodafone','Vodafone Cash','فودافون كاش'],['orange','Orange Cash','أورنج كاش'],['etisalat','e& Cash','اتصالات كاش'],['bank','Bank transfer','تحويل بنكي'],['cod','COD','الدفع عند الاستلام']];
+let lang = localStorage.getItem('col_lang') || 'en', prods = [], fees = [], cat = '', cart = JSON.parse(localStorage.getItem('col_cart') || '{}');
+const t = (k) => (T[lang][k] ?? T.en[k] ?? k), ar = () => lang === 'ar';
+const $ = (s) => document.querySelector(s), layer = $('#layer');
+const pname = (p) => (ar() && p.name_ar) || p.name_en, pcat = (p) => (ar() && p.category_ar) || p.category, pdet = (p) => (ar() && p.detail_ar) || p.detail_en || '';
+const fmtLabel = (f) => t(f === 'E-book' ? 'ebook' : f === 'Print' ? 'print' : 'supplies');
+const saveCart = () => localStorage.setItem('col_cart', JSON.stringify(cart));
+function applyLang() {
+  renderAcct();
+  document.documentElement.lang = lang; document.body.dir = ar() ? 'rtl' : 'ltr'; $('#lang').textContent = ar() ? 'English' : 'العربية';
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-ph]').forEach(e => e.placeholder = t(e.dataset.ph));
+  $('#cwa').href = wa('Hello Coloring, I have a question.'); renderAll();
+}
+const wa = (txt) => `https://wa.me/${COLORING.WHATSAPP}?text=${encodeURIComponent(txt)}`;
+function cover(p, big) {
+  const img = p.image_url ? `<img src="${imgSrc(p.image_url)}" alt="${esc(p.name_en)}" loading="lazy">` : `<div class="ph">${esc(pname(p))}</div>`;
+  return `<div class="cover ${p.id === 'p1' ? 'book' : ''}" style="background:${esc(p.hue || '#eee')}33" data-open="${esc(p.id)}">${img}<span class="tag">${esc(fmtLabel(p.format))}</span>${p.old_price && p.price ? `<span class="sale">-${Math.round(100 - p.price / p.old_price * 100)}%</span>` : ''}</div>`;
+}
+function priceHtml(p) { return p.price == null ? `<span class="muted">${t('soon')}</span>` : `<span class="price">${egp(p.price)}${p.old_price ? `<s>${egp(p.old_price)}</s>` : ''}</span>`; }
+function renderCats() {
+  const cs = [...new Set(prods.map(p => p.category))];
+  $('#cats').innerHTML = `<button class="chip ${cat === '' ? 'on' : ''}" data-cat="">${t('all')}</button>` + cs.map(c => { const p = prods.find(x => x.category === c); return `<button class="chip ${cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(ar() ? p.category_ar || c : c)}</button>`; }).join('');
+}
+function renderGrid() {
+  const q = $('#q').value.trim().toLowerCase(), f = $('#fmt').value, mp = parseFloat($('#maxp').value), s = $('#sort').value;
+  let l = prods.filter(p => (!cat || p.category === cat) && (!f || p.format === f) && (isNaN(mp) || p.price == null || p.price <= mp) && (!q || (p.name_en + ' ' + (p.name_ar || '') + ' ' + p.category).toLowerCase().includes(q)));
+  const pv = (p) => p.price ?? 1e9;
+  if (s === 'pa') l.sort((a, b) => pv(a) - pv(b)); else if (s === 'pd') l.sort((a, b) => (b.price ?? -1) - (a.price ?? -1)); else if (s === 'az') l.sort((a, b) => pname(a).localeCompare(pname(b))); else l.sort((a, b) => a.sort - b.sort);
+  $('#count').textContent = l.length + ' ' + t('items');
+  $('#grid').innerHTML = l.map((p, i) => `<div class="card" style="animation-delay:${Math.min(i, 12) * 35}ms">${cover(p)}<div class="info"><h3>${esc(pname(p))}</h3><div class="muted">${esc(pcat(p))}${p.age ? ' · ' + esc(p.age) : ''}</div>${priceHtml(p)}<div class="spacer"></div><div class="row">${p.id === 'p1' ? `<button class="btn ghost sm" data-open="${p.id}">${t('inside')}</button>` : ''}<button class="btn sm" data-add="${esc(p.id)}" ${p.price == null || !p.in_stock ? 'disabled' : ''}>${!p.in_stock ? t('out') : p.price == null ? t('soon') : t('add')}</button></div></div></div>`).join('');
+}
+function cartLines() { return Object.entries(cart).map(([id, q]) => ({ p: prods.find(x => x.id === id), q })).filter(x => x.p && x.p.price != null); }
+function renderCartBtn() { const n = Object.values(cart).reduce((a, b) => a + b, 0); $('#cartBtn').textContent = '🛒 ' + t('cart') + ' (' + n + ')'; }
+function renderAll() { renderCats(); renderGrid(); renderCartBtn(); }
+function addToCart(id) { cart[id] = Math.min((cart[id] || 0) + 1, 20); saveCart(); renderCartBtn(); openCart(); }
+function closeLayer() { layer.innerHTML = ''; }
+function modal(html) { layer.innerHTML = `<div class="modal" data-close><div class="sheet">${'<button class="x" data-close aria-label="close">×</button>'}${html}</div></div>`; }
+function openProduct(id) {
+  const p = prods.find(x => x.id === id); if (!p) return;
+  const book = id === 'p1' ? bookHtml() : cover(p);
+  modal(`<h2>${esc(pname(p))}</h2><div class="muted">${esc(pcat(p))} · ${esc(fmtLabel(p.format))}${p.age ? ' · ' + esc(p.age) : ''}${p.pages ? ' · ' + p.pages + ' ' + t('pages') : ''}</div>${book}<p>${esc(pdet(p))}</p><div class="row">${priceHtml(p)}<span class="spacer"></span><button class="btn" data-add="${esc(p.id)}" ${p.price == null || !p.in_stock ? 'disabled' : ''}>${p.price == null ? t('soon') : !p.in_stock ? t('out') : t('add')}</button></div>`);
+  if (id === 'p1') initBook();
+}
+let bi = 0; const NP = 9;
+function bookHtml() { let h = ''; for (let i = NP; i >= 1; i--) h += `<div class="pg" data-i="${i}" style="z-index:${i}"><img src="${imgSrc('cozy_p'+i+'.jpg')}" alt="page ${i}"><div class="back"></div></div>`;
+  return `<div class="book"><div class="bk" id="bk">${h}</div></div><div class="row" style="justify-content:center"><button class="btn ghost sm" id="bprev">‹</button><span class="muted" id="bnum"></span><button class="btn ghost sm" id="bnext">›</button></div>`; }
+function initBook() { bi = 0; const upd = () => { document.querySelectorAll('#bk .pg').forEach(pg => { const i = +pg.dataset.i; pg.classList.toggle('fl', i <= bi); pg.style.zIndex = i <= bi ? i : 100 - i; }); $('#bnum').textContent = (bi + 1) + ' / ' + (NP + 1); };
+  $('#bnext').onclick = () => { if (bi < NP) { bi++; upd(); } }; $('#bprev').onclick = () => { if (bi > 0) { bi--; upd(); } }; $('#bk').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); (e.clientX > r.left + r.width / 2 ? $('#bnext') : $('#bprev')).click(); }; upd(); }
+function totals(gov) { const L = cartLines(); const sub = L.reduce((a, x) => a + x.p.price * x.q, 0); const phys = L.some(x => x.p.format !== 'E-book'); const fee = fees.find(f => f.gov === gov); return { L, sub, phys, ship: phys ? (fee ? +fee.fee : 60) : 0 }; }
+function openCart() {
+  const L = cartLines(); const tt = totals(fees[0] && fees[0].gov);
+  layer.innerHTML = `<div class="modal" data-close style="justify-content:flex-end;align-items:stretch;padding:0"><div class="drawer"><div class="row"><h2 style="margin:0">${t('cart')}</h2><span class="spacer"></span><button class="btn ghost sm" data-close>${t('close')}</button></div>
+  ${L.length ? L.map(x => `<div class="li"><div class="n"><b>${esc(pname(x.p))}</b><div class="muted">${egp(x.p.price)}</div></div><div class="qty row"><button data-dec="${x.p.id}">−</button>${x.q}<button data-inc="${x.p.id}">+</button></div><button class="btn ghost sm" data-del="${x.p.id}">×</button></div>`).join('') + `<div class="row"><b>${t('sub')}</b><span class="spacer"></span><b>${egp(tt.sub)}</b></div><button class="btn" data-checkout>${t('checkout')}</button>` : `<p class="muted">${t('empty')}</p>`}</div></div>`;
+}
+function openCheckout() {
+  const L = cartLines(); if (!L.length) return; const phys = L.some(x => x.p.format !== 'E-book');
+  modal(`<h2>${t('checkout')}</h2><div class="f"><label>${t('name')}</label><input id="o_name" autocomplete="name"><label>${t('phone')}</label><input id="o_phone" type="tel" autocomplete="tel">
+  ${phys ? `<label>${t('gov')}</label><select id="o_gov">${fees.map(f => `<option value="${esc(f.gov)}">${esc(f.gov)}</option>`).join('')}</select><label>${t('addr')}</label><textarea id="o_addr" rows="2"></textarea>` : `<div class="note" style="margin-top:8px">${t('ebookonly')}</div>`}
+  <label>${t('pay')}</label><select id="o_pay">${PAY.filter(x => x[0] !== 'cod' || phys).map(x => `<option value="${x[0]}">${x[0] === 'cod' ? t('cod') : ar() ? x[2] : x[1]}</option>`).join('')}</select></div>
+  <div id="o_tot" style="margin:12px 0"></div><div id="o_err"></div><button class="btn" id="o_go">${t('place')}</button>`);
+  const upd = () => { const g = $('#o_gov') ? $('#o_gov').value : ''; const tt = totals(g); $('#o_tot').innerHTML = `<div class="row"><span>${t('sub')}</span><span class="spacer"></span>${egp(tt.sub)}</div><div class="row"><span>${t('ship')}</span><span class="spacer"></span>${egp(tt.ship)}</div><div class="row"><b>${t('total')}</b><span class="spacer"></span><b>${egp(tt.sub + tt.ship)}</b></div>`; };
+  if ($('#o_gov')) $('#o_gov').onchange = upd; upd(); if (U) { $('#o_name').value = U.name || ''; $('#o_phone').value = U.phone || ''; }
+  $('#o_go').onclick = async () => {
+    const name = $('#o_name').value.trim(), phone = $('#o_phone').value.trim(), gov = $('#o_gov') ? $('#o_gov').value : '', addr = $('#o_addr') ? $('#o_addr').value.trim() : '';
+    if (name.length < 2 || phone.length < 8 || (phys && !addr)) { $('#o_err').innerHTML = `<div class="note err">${t('req')}</div>`; return; }
+    $('#o_go').disabled = true;
+    try {
+      const pay = $('#o_pay').value;
+      const r = await rest('rpc/place_order', { method: 'POST', body: JSON.stringify({ p_customer: { name, phone, gov, address: addr, payment: pay, email: (U && U.email) || null }, p_items: L.map(x => ({ id: x.p.id, qty: x.q })) }) });
+      const lines = L.map(x => `- ${x.p.name_en} x${x.q}`).join('\n');
+      const msg = `Hello Coloring! Order ${r.number}\n${lines}\nTotal: ${r.total} EGP (shipping ${r.shipping})\nName: ${name}\nPayment: ${pay}\nI will send the transfer receipt here.`;
+      cart = {}; saveCart(); renderCartBtn();
+      modal(`<h2>${t('done')} ✓</h2><div class="note ok">${t('donemsg')} <b>${esc(r.number)}</b><br>${t('total')}: <b>${egp(r.total)}</b></div><p>${t('paynote')}</p><a class="btn" target="_blank" rel="noopener" href="${wa(msg)}">${t('wa')}</a>`);
+      load(true);
+    } catch (e) { $('#o_err').innerHTML = `<div class="note err">${esc(e.message)}</div>`; $('#o_go').disabled = false; }
+  };
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-add],[data-open],[data-cat],[data-inc],[data-dec],[data-del],[data-checkout],[data-close]'); if (!a) return;
+  if (a.hasAttribute('data-close')) { if (e.target === a || a.tagName === 'BUTTON') closeLayer(); return; }
+  if (a.dataset.add) addToCart(a.dataset.add); else if (a.dataset.open) openProduct(a.dataset.open);
+  else if (a.dataset.cat !== undefined) { cat = a.dataset.cat; renderCats(); renderGrid(); }
+  else if (a.dataset.inc) { cart[a.dataset.inc] = Math.min(20, (cart[a.dataset.inc] || 0) + 1); saveCart(); openCart(); renderCartBtn(); }
+  else if (a.dataset.dec) { cart[a.dataset.dec] = (cart[a.dataset.dec] || 1) - 1; if (cart[a.dataset.dec] <= 0) delete cart[a.dataset.dec]; saveCart(); openCart(); renderCartBtn(); }
+  else if (a.dataset.del) { delete cart[a.dataset.del]; saveCart(); openCart(); renderCartBtn(); }
+  else if (a.hasAttribute('data-checkout')) openCheckout();
+});
+$('#lang').onclick = () => { lang = ar() ? 'en' : 'ar'; localStorage.setItem('col_lang', lang); applyLang(); };
+$('#cartBtn').onclick = openCart; ['q', 'sort', 'fmt', 'maxp'].forEach(i => $('#' + i).addEventListener('input', renderGrid));
+$('#tgo').onclick = async () => { const n = $('#tn').value.trim().toUpperCase(), p = $('#tp').value.trim(); if (!n || !p) return;
+  try { const r = await rest('rpc/track_order', { method: 'POST', body: JSON.stringify({ p_number: n, p_phone: p }) });
+    $('#tres').innerHTML = r ? `<div class="note ok"><b>${esc(r.number)}</b>: ${esc(t('status')[r.status] || r.status)}${r.courier ? ' · ' + esc(r.courier) : ''}${r.tracking ? ' · ' + esc(r.tracking) : ''}<br>${t('total')}: ${egp(r.total)}</div>` : `<div class="note err">${t('notfound')}</div>`; } catch (e) { $('#tres').innerHTML = `<div class="note err">${esc(e.message)}</div>`; } };
+$('#csend').onclick = async () => { const m = $('#cm').value.trim(); if (!m) return; try { await rest('inquiries', { method: 'POST', body: JSON.stringify({ name: $('#cn').value.trim().slice(0, 80), message: m.slice(0, 1000) }), headers: { Prefer: 'return=minimal' } }); $('#cm').value = ''; $('#cres').textContent = t('sent'); } catch (e) { $('#cres').textContent = e.message; } };
+async function load(quiet) { try { [prods, fees] = await Promise.all([rest('products_public?select=*&order=sort'), rest('shipping_fees?select=*&order=gov')]); } catch (e) { $('#grid').innerHTML = `<div class="note err">${esc(e.message)}</div>`; return; } if (!quiet) applyLang(); else renderAll(); }
+
+
+Object.assign(T.en, { acct: 'Account', signin: 'Sign in', signup: 'Create account', signout: 'Sign out', email: 'Email', pass: 'Password (6+ characters)', hello: 'Hello', acctnote: 'Your account saves your name and phone for faster checkout.', badcred: 'Wrong email or password.', checkmail: 'Account created. Please confirm your email, then sign in.', haveacct: 'I already have an account', newacct: 'Create a new account' });
+Object.assign(T.ar, { acct: 'حسابي', signin: 'تسجيل الدخول', signup: 'إنشاء حساب', signout: 'تسجيل الخروج', email: 'البريد الإلكتروني', pass: 'كلمة المرور (6 أحرف أو أكثر)', hello: 'أهلاً', acctnote: 'حسابك بيحفظ اسمك ورقمك لإتمام الطلب أسرع.', badcred: 'البريد أو كلمة المرور غلط.', checkmail: 'تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.', haveacct: 'عندي حساب', newacct: 'إنشاء حساب جديد' });
+let U = JSON.parse(localStorage.getItem('col_user') || 'null');
+async function authCall(path, body) {
+  const r = await fetch(COLORING.SUPABASE_URL + '/auth/v1/' + path, { method: 'POST', headers: { apikey: COLORING.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'error'); return j;
+}
+function setUser(j, extra) {
+  const m = (j.user && j.user.user_metadata) || {};
+  U = { email: j.user.email, name: m.name || (extra && extra.name) || '', phone: m.phone || (extra && extra.phone) || '' };
+  localStorage.setItem('col_user', JSON.stringify(U)); renderAcct();
+}
+function renderAcct() { const b = $('#acctBtn'); if (b) b.textContent = U ? '👤 ' + (U.name || U.email.split('@')[0]) : '👤 ' + t('signin'); }
+function openAccount(mode) {
+  if (U) { modal(`<h2>${t('acct')}</h2><p>${t('hello')} <b>${esc(U.name || '')}</b><br><span class="muted">${esc(U.email)}${U.phone ? ' · ' + esc(U.phone) : ''}</span></p><p class="muted">${t('acctnote')}</p><button class="btn ghost" id="a_out">${t('signout')}</button>`); $('#a_out').onclick = () => { U = null; localStorage.removeItem('col_user'); renderAcct(); closeLayer(); }; return; }
+  const up = mode === 'up';
+  modal(`<h2>${up ? t('signup') : t('signin')}</h2><div class="f">${up ? `<label>${t('name')}</label><input id="a_name" autocomplete="name"><label>${t('phone')}</label><input id="a_phone" type="tel" autocomplete="tel">` : ''}<label>${t('email')}</label><input id="a_email" type="email" autocomplete="email"><label>${t('pass')}</label><input id="a_pass" type="password" autocomplete="${up ? 'new-password' : 'current-password'}"></div><div id="a_err" style="margin:8px 0"></div><div class="row"><button class="btn" id="a_go">${up ? t('signup') : t('signin')}</button><button class="btn ghost" id="a_sw">${up ? t('haveacct') : t('newacct')}</button></div>`);
+  $('#a_sw').onclick = () => openAccount(up ? 'in' : 'up');
+  const go = async () => {
+    const email = $('#a_email').value.trim(), password = $('#a_pass').value; if (!email || password.length < 6) { $('#a_err').innerHTML = `<div class="note err">${t('badcred')}</div>`; return; }
+    $('#a_go').disabled = true;
+    try {
+      let j, extra = null;
+      if (up) { extra = { name: $('#a_name').value.trim().slice(0, 80), phone: $('#a_phone').value.trim().slice(0, 30) }; j = await authCall('signup', { email, password, data: extra }); if (!j.access_token) { try { j = await authCall('token?grant_type=password', { email, password }); } catch (e) { $('#a_err').innerHTML = `<div class="note ok">${t('checkmail')}</div>`; $('#a_go').disabled = false; return; } } }
+      else j = await authCall('token?grant_type=password', { email, password });
+      setUser(j, extra); closeLayer();
+    } catch (e) { $('#a_err').innerHTML = `<div class="note err">${esc(up ? e.message : t('badcred'))}</div>`; $('#a_go').disabled = false; }
+  };
+  $('#a_go').onclick = go; $('#a_pass').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+if ($('#acctBtn')) $('#acctBtn').onclick = () => openAccount('in');
+applyLang(); load();
