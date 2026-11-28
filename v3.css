@@ -39,3 +39,4 @@ footer{text-align:center;padding:18px;color:var(--mut)}footer a{color:var(--pri)
 .top>a:has(img.logo){display:none}
 #wm{font-size:2rem}
 @media(max-width:560px){#wm{font-size:1.5rem}}
+#wm{direction:ltr;unicode-bidi:isolate}
