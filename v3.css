@@ -46,3 +46,4 @@ footer{text-align:center;padding:18px;color:var(--mut)}footer a{color:var(--pri)
 .plus:disabled{opacity:.35;cursor:not-allowed}
 #chatb svg{display:block;margin:auto}
 #mbtn svg{display:block}
+.chip.offers{background:#fff1f0;border-color:#f4a09a;color:#c0392b;font-weight:700}.chip.offers.on{background:#e63946;color:#fff;border-color:#e63946}
