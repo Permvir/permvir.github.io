@@ -18,7 +18,7 @@ function applyLang() {
 }
 const wa = (txt) => `https://wa.me/${COLORING.WHATSAPP}?text=${encodeURIComponent(txt)}`;
 function cover(p, big) {
-  const img = p.image_url ? `<img src="${imgSrc(p.image_url)}" alt="${esc(p.name_en)}" loading="lazy">` : `<div class="ph">${esc(pname(p))}</div>`;
+  const img = p.image_url ? `<img src="${imgSrc(p.image_url)}" alt="${esc(p.name_en)}" loading="lazy">` : `<div class="ph" style="--c:${esc(p.hue || '#3aa17e')}"><i class="bunt"></i><div class="fr"><b>${esc(pname(p))}</b><small>${esc(pcat(p))}</small></div><em>${esc(fmtLabel(p.format))}</em></div>`;
   return `<div class="cover ${p.id === 'p1' ? 'book' : ''}" style="background:${esc(p.hue || '#eee')}33" data-open="${esc(p.id)}">${img}<span class="tag">${esc(fmtLabel(p.format))}</span>${p.old_price && p.price ? `<span class="sale">-${Math.round(100 - p.price / p.old_price * 100)}%</span>` : ''}</div>`;
 }
 function priceHtml(p) { return p.price == null ? `<span class="muted">${t('soon')}</span>` : `<span class="price">${egp(p.price)}${p.old_price ? `<s>${egp(p.old_price)}</s>` : ''}</span>`; }
