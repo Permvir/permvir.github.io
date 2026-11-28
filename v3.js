@@ -41,7 +41,7 @@
     const X1 = PX(org[0]), Y1 = PY(org[1]);
     if (dst) { const X2 = PX(dst[0]), Y2 = PY(dst[1]); s += `<path d="M${X1},${Y1} Q${(+X1 + +X2) / 2 + 18},${(+Y1 + +Y2) / 2} ${X2},${Y2}" fill="none" stroke="#2e9e4f" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X2}" cy="${Y2}" r="5" fill="#d64545"/><text x="${+X2 + 8}" y="${+Y2 + 4}" font-size="10" fill="#444">${esc(nm(dst, dc.k))}</text>`; }
     s += `<circle cx="${X1}" cy="${Y1}" r="5" fill="#2e9e4f"/><text x="${+X1 - 2}" y="${+Y1 - 9}" font-size="10" fill="#444" text-anchor="middle">${esc(ar_ ? 'الإسكندرية' : 'Alexandria')}</text>`;
-    s += `<g class="pos"><circle cx="${PX(cur[0])}" cy="${PY(cur[1])}" r="9" fill="#2e9e4f" opacity=".25"><animate attributeName="r" values="7;14;7" dur="1.8s" repeatCount="indefinite"/></circle><text x="${PX(cur[0])}" y="${+PY(cur[1]) + 5}" font-size="15" text-anchor="middle">${o.status === 'delivered' ? '📍' : '🚚'}</text></g></svg>`;
+    s += `<g class="pos"><circle cx="${PX(cur[0])}" cy="${PY(cur[1])}" r="9" fill="#2e9e4f" opacity=".25"><animate attributeName="r" values="7;14;7" dur="1.8s" repeatCount="indefinite"/></circle><text x="${PX(cur[0])}" y="${+PY(cur[1]) + 5}" font-size="15" text-anchor="middle">${o.status === 'delivered' ? '●' : '▶'}</text></g></svg>`;
     return s;
   }
   function trackHtml(r) {
@@ -50,7 +50,7 @@
     const n = ord[r.status] || 1; let steps = '';
     for (let i = 1; i <= 5; i++) steps += `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><span class="dot">${i < n || (i === n && i === 5) ? '✓' : i}</span><span class="lb">${t('st' + i)}${i === 4 && r.courier ? `<small>${esc(r.courier)}${r.tracking ? ' · ' + esc(r.tracking) : ''}</small>` : ''}</span></li>`;
     return `<div class="trk"><div class="trkh"><b>${esc(r.number)}</b><span>${t('total')}: ${egp(r.total)}</span></div><ol class="steps">${steps}</ol>
-      <div class="lastp"><span>📍 ${t('lastpt')}:</span> <b>${r.last_point ? esc(r.last_point) : t('nolast')}</b></div>
+      <div class="lastp"><span>${t('lastpt')}:</span> <b>${r.last_point ? esc(r.last_point) : t('nolast')}</b></div>
       <h3>${t('route')}</h3>${mapSvg(r)}<p class="muted" style="font-size:.8rem">${t('from')}: ${t('libr')} · ${t('to')}: ${esc(r.gov || '')} · ${t('mapnote')}</p></div>`;
   }
   // ---------- pages ----------
@@ -60,7 +60,7 @@
   // restructure content of separate pages
   trk.innerHTML = `<h2 data-t="mtrk"></h2><p class="muted" data-t="trkSub"></p><div class="row f"><input id="tn" data-ph="ordno" style="max-width:220px"><input id="tp" data-ph="phone" style="max-width:200px"><button class="btn" id="tgo" data-t="trkgo"></button></div><div id="tres" style="margin-top:12px"></div>`;
   how.innerHTML = `<h2 data-t="mhow"></h2><ol class="hl"><li data-t="h1"></li><li data-t="h2"></li><li data-t="h3"></li></ol><p class="muted" data-t="nocard"></p><div class="row"><a class="btn" href="#/" data-t="back"></a></div>`;
-  con.innerHTML = `<h2 data-t="sup"></h2><p class="muted" data-t="supsub"></p><div class="row" style="margin:10px 0"><a class="btn" id="cwa" target="_blank" rel="noopener" data-t="supwa"></a><a class="btn ghost" href="tel:+201068071558">📞 <span data-t="supcall"></span> +20 106 807 1558</a></div>
+  con.innerHTML = `<h2 data-t="sup"></h2><p class="muted" data-t="supsub"></p><div class="row" style="margin:10px 0"><a class="btn" id="cwa" target="_blank" rel="noopener" data-t="supwa"></a><a class="btn ghost" href="tel:+201068071558"><span data-t="supcall"></span> +20 106 807 1558</a></div>
   <h3 data-t="supform"></h3><div class="f"><input id="cn" data-ph="yourname"><input id="cp" data-ph="yourphone" type="tel"><textarea id="cm" rows="3" data-ph="msg"></textarea></div><div class="row" style="margin-top:8px"><button class="btn" id="csend" data-t="send"></button><span id="cres"></span></div>
   <h3 data-t="faq"></h3><div class="faq"><details><summary data-t="q1"></summary><p data-t="h2"></p></details><details><summary data-t="q2"></summary><p data-t="a2"></p></details><details><summary data-t="q3"></summary><p data-t="a3"></p></details><details><summary data-t="q4"></summary><p data-t="a4"></p></details></div>`;
   $$('#csend').onclick = async () => { const m = $$('#cm').value.trim(); if (!m) return; try { await rest('inquiries', { method: 'POST', body: JSON.stringify({ name: $$('#cn').value.trim().slice(0, 80), phone: $$('#cp').value.trim().slice(0, 30) || null, message: m.slice(0, 1000) }), headers: { Prefer: 'return=minimal' } }); $$('#cm').value = ''; $$('#cres').textContent = t('chatSent'); } catch (e) { $$('#cres').textContent = e.message; } };
@@ -88,11 +88,11 @@
     else if (id === 'home' || id === 'books') { if (location.hash) { history.replaceState(null, '', location.pathname); route(); } }
   }, true);
   // extra menu item
-  new MutationObserver(() => { const m = $$('#sm'); if (m && !m.querySelector('[data-mi=acct]')) { const l = m.querySelector('[data-mi=lang]'); const b = document.createElement('button'); b.className = 'mi'; b.dataset.mi = 'acct'; b.textContent = '👤 ' + t('macct'); if (l) l.before(b); else m.append(b); } }).observe($$('#sm'), { childList: true });
+  new MutationObserver(() => { const m = $$('#sm'); if (m && !m.querySelector('[data-mi=acct]')) { const l = m.querySelector('[data-mi=lang]'); const b = document.createElement('button'); b.className = 'mi'; b.dataset.mi = 'acct'; b.textContent = t('macct'); if (l) l.before(b); else m.append(b); } }).observe($$('#sm'), { childList: true });
   // footer links
   const ft = $$('footer'); ft.insertAdjacentHTML('afterbegin', `<a href="#/track" data-t="mtrk"></a> · <a href="#/how" data-t="mhow"></a> · <a href="#/support" data-t="sup"></a> · `);
   // chat bubble
-  const cb = document.createElement('button'); cb.id = 'chatb'; cb.textContent = '💬'; cb.setAttribute('aria-label', 'Chat'); document.body.appendChild(cb);
+  const cb = document.createElement('button'); cb.id = 'chatb'; cb.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'; cb.setAttribute('aria-label', 'Chat'); document.body.appendChild(cb);
   const cp = document.createElement('div'); cp.id = 'chatp'; document.body.appendChild(cp);
   function chatRender() { cp.innerHTML = `<div class="ch"><b>${t('suptitle')}</b><button id="chx" aria-label="close">×</button></div><div class="cb"><div class="bub">${t('chatHi')}</div><div id="chm"></div></div><div class="cf"><input id="chi" placeholder="${esc(t('chatph'))}"><button class="btn sm" id="chs">${t('send')}</button></div><a class="wl" target="_blank" rel="noopener" href="${wa('Hello Coloring, I have a question.')}">${t('supwa')}</a>`;
     $$('#chx').onclick = () => cp.classList.remove('on');
@@ -101,11 +101,11 @@
   cb.onclick = () => { chatRender(); cp.classList.toggle('on'); };
   // animated brand: the logo image bounces and throws emojis on click and by itself from time to time
   const logoA = $$('.top > a'); const logoI = logoA.querySelector('img.logo');
-  const EM = ['🎨', '🖍️', '✨', '🌈', '⭐', '🖌️'];
+  const EM = ['★', '●', '◆', '★', '●', '◆'], COL = ['#e63946', '#f4a300', '#2e9e4f', '#3a86ff', '#ff6fb5', '#8338ec'];
   function burst() {
     const r = logoI.getBoundingClientRect();
     logoI.classList.remove('bounce'); void logoI.offsetWidth; logoI.classList.add('bounce');
-    for (let i = 0; i < 8; i++) { const s = document.createElement('span'); s.className = 'burst'; s.textContent = EM[i % EM.length]; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px'; s.style.setProperty('--dx', (Math.cos(i / 8 * 6.283) * 70) + 'px'); s.style.setProperty('--dy', (Math.sin(i / 8 * 6.283) * 50 - 30) + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 1000); }
+    for (let i = 0; i < 8; i++) { const s = document.createElement('span'); s.className = 'burst'; s.textContent = EM[i % EM.length]; s.style.color = COL[i % COL.length]; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px'; s.style.setProperty('--dx', (Math.cos(i / 8 * 6.283) * 70) + 'px'); s.style.setProperty('--dy', (Math.sin(i / 8 * 6.283) * 50 - 30) + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 1000); }
   }
   logoA.addEventListener('click', (e) => { e.preventDefault(); burst(); if (location.hash) { history.replaceState(null, '', location.pathname); route(); } window.scrollTo({ top: 0, behavior: 'smooth' }); });
   setInterval(() => { if (!document.hidden) burst(); }, 7000);
