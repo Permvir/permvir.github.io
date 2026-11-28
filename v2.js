@@ -27,7 +27,7 @@
   mb.onclick = () => { buildMenu(); openM(true); }; ov.onclick = () => openM(false);
   const go = (sel2) => { openM(false); const e = $$(sel2); if (e) e.scrollIntoView({ behavior: 'smooth' }); };
   function show(c, f, off) {
-    offers = !!off; cat = c || ''; $$('#fmt').value = f || ''; $$('#q').value = ''; $$('#maxp').value = '';
+    offers = !!off; cat = c || ''; $$('#fmt').value = f || ''; $$('#q').value = ''; if ($$('#pmin')) { $$('#pmin').value = PR.lo; $$('#pmax').value = PR.hi; }
     renderCats(); renderGrid(); openM(false); $$('#shop').scrollIntoView({ behavior: 'smooth' });
   }
   function buildMenu() {
