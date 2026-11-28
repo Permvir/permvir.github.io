@@ -18,7 +18,7 @@
   function setLang(l) { lang = l; localStorage.setItem('col_lang', l); applyLang(); }
   sel.onchange = () => setLang(sel.value);
   // menu button + drawer
-  const mb = document.createElement('button'); mb.className = 'mbtn'; mb.id = 'mbtn'; mb.textContent = '☰'; mb.setAttribute('aria-label', 'Menu');
+  const mb = document.createElement('button'); mb.className = 'mbtn'; mb.id = 'mbtn'; mb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'; mb.setAttribute('aria-label', 'Menu');
   hdr.insertBefore(mb, hdr.firstChild);
   const ov = document.createElement('div'); ov.id = 'sm-ov';
   const sm = document.createElement('nav'); sm.id = 'sm'; sm.setAttribute('aria-label', 'Menu');
@@ -36,9 +36,9 @@
     const lg = LANGS.map(l => `<button data-ml="${l[0]}">${l[1]}</button>`).join('');
     const item = (id, label, sub, cls) => `<button class="mi ${cls || ''}" data-mi="${id}">${label}${sub ? '<span class="ar2">›</span>' : ''}</button>${sub ? `<div class="sub" id="sub-${id}">${sub}</div>` : ''}`;
     sm.innerHTML = `<div class="sh"><b>${t('menu')}</b><button class="x2" id="smx" aria-label="close">×</button></div>` +
-      item('home', '🏠 ' + t('mhome')) + item('books', '📖 ' + t('mbooks')) + item('cat', '📚 ' + t('mshop'), catBtns) + item('fmt', '🖍️ ' + t('mfmt'), fmts) +
-      item('off', '🔥 ' + t('moff'), `<button data-moff="1">${t('moffall')}</button>`, 'offers') +
-      item('trk', '📦 ' + t('mtrk')) + item('how', 'ℹ️ ' + t('mhow')) + item('con', '💬 ' + t('mcon')) + item('lang', '🌐 ' + t('mlang'), lg);
+      item('home', '' + t('mhome')) + item('books', '' + t('mbooks')) + item('cat', '' + t('mshop'), catBtns) + item('fmt', '' + t('mfmt'), fmts) +
+      item('off', '' + t('moff'), `<button data-moff="1">${t('moffall')}</button>`, 'offers') +
+      item('trk', '' + t('mtrk')) + item('how', 'ℹ️ ' + t('mhow')) + item('con', '' + t('mcon')) + item('lang', '' + t('mlang'), lg);
   }
   sm.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -77,7 +77,7 @@
     const src = (b.closest('.card') && b.closest('.card').querySelector('.cover img')) || (b.closest('.sheet') && b.closest('.sheet').querySelector('img'));
     const r = (src || b).getBoundingClientRect(), c = cb.getBoundingClientRect();
     const f = src ? src.cloneNode(false) : document.createElement('div');
-    if (!src) { f.textContent = '📘'; f.style.cssText = 'font-size:34px;text-align:center'; }
+    if (!src) { f.textContent = ''; f.style.cssText = 'font-size:34px;text-align:center'; }
     f.className = 'fly'; f.removeAttribute('id'); f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = Math.min(r.width, 140) + 'px'; f.style.height = Math.min(r.height, 140) + 'px';
     document.body.appendChild(f);
     requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = (c.left + c.width / 2 - 14) + 'px'; f.style.top = (c.top + c.height / 2 - 14) + 'px'; f.style.transform = 'scale(.2) rotate(25deg)'; f.style.opacity = '.4'; }));
