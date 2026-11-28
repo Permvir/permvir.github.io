@@ -98,8 +98,22 @@ const bkName = (p) => String(p.ebook_path || '').replace(/^[^/]*\//, '').replace
 const bkHtml = (p) => `<span class="muted bn">${p.ebook_path ? esc(bkName(p)) : 'no file'}</span><br>${p.ebook_path ? '<button class="btn ghost sm bo">Open</button> <button class="btn ghost sm br">Remove file</button><br>' : ''}<label class="btn ghost sm up">${p.ebook_path ? 'Replace book file' : 'Upload book file'}<input class="bk" type="file" accept=".pdf,.epub,.zip,application/pdf,application/epub+zip" hidden></label>`;
 async function uploadBook(file, id) {
   const safe = file.name.replace(/[^a-z0-9._-]/gi, '_').slice(-60), path = String(id).replace(/[^a-z0-9_-]/gi, '') + '/' + Date.now().toString(36) + '-' + safe;
-  const r = await fetch(C.SUPABASE_URL + '/storage/v1/object/ebooks/' + path, { method: 'POST', headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + await tok(), 'Content-Type': file.type || 'application/octet-stream' }, body: file });
-  if (!r.ok) { let m = 'Upload failed'; try { m = (await r.json()).message || m; } catch (e) { } throw new Error(m); }
+  const token = await tok(), b64 = (x) => btoa(unescape(encodeURIComponent(x)));
+  const base = C.SUPABASE_URL + '/storage/v1/upload/resumable', H = { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + token, 'Tus-Resumable': '1.0.0' };
+  const ct = file.type || 'application/octet-stream';
+  const c = await fetch(base, { method: 'POST', headers: { ...H, 'Upload-Length': String(file.size), 'Upload-Metadata': 'bucketName ' + b64('ebooks') + ',objectName ' + b64(path) + ',contentType ' + b64(ct) + ',cacheControl ' + b64('3600') } });
+  if (!c.ok) { let m = 'Upload failed (' + c.status + ')'; try { m = (await c.json()).message || m; } catch (e) { } throw new Error(m); }
+  let loc = c.headers.get('Location'); if (!loc) throw new Error('Upload failed (no upload URL)'); if (loc.startsWith('/')) loc = C.SUPABASE_URL + loc;
+  const CH = 6 * 1024 * 1024; let off = 0;
+  while (off < file.size) {
+    const end = Math.min(off + CH, file.size); let ok = false, last = 0;
+    for (let k = 0; k < 4 && !ok; k++) {
+      const r = await fetch(loc, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/offset+octet-stream', 'Upload-Offset': String(off) }, body: file.slice(off, end) });
+      if (r.ok) ok = true; else { last = r.status; await new Promise(z => setTimeout(z, 1500 * (k + 1))); const h = await fetch(loc, { method: 'HEAD', headers: H }); const o = parseInt(h.headers.get('Upload-Offset') || '-1'); if (o >= end) ok = true; }
+    }
+    if (!ok) throw new Error('Upload failed at ' + Math.round(off / 1048576) + ' MB (' + last + ')');
+    off = end; if (window.__upProg) window.__upProg(Math.round(off * 100 / file.size));
+  }
   return path;
 }
 async function openBook(path) {
