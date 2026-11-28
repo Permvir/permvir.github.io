@@ -55,3 +55,6 @@ footer{text-align:center;padding:18px;color:var(--mut)}footer a{color:var(--pri)
 .ph em{position:absolute;bottom:7px;font-style:normal;font-weight:700;font-size:.7rem;color:#fff;background:#0004;padding:2px 12px;border-radius:99px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#1f2a2e;color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;font-size:.95rem;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 .btn[aria-disabled=true],.plus[aria-disabled=true]{opacity:.55}
+.fly{position:fixed;width:56px;height:56px;border-radius:50%;background:#2e9e6b center/cover;box-shadow:0 6px 18px #0004;border:3px solid #fff;z-index:200;pointer-events:none}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+#cartBtn.bump{animation:bump .45s ease}
