@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://islamshowman19.github.io/coloring-eg/sitemap.xml
+Sitemap: https://coloring-eg.github.io/sitemap.xml
